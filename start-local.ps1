@@ -39,6 +39,17 @@ if ($missing.Count -gt 0) {
 }
 else {
     Write-Step '环境已存在，直接启动...'
+    $outputFile = Join-Path $PSScriptRoot '.output\server\index.mjs'
+    if (-not (Test-Path -LiteralPath $outputFile)) {
+        Write-Step '未找到编译产物，将自动编译...'
+        $Rebuild = $true
+    }
+    elseif (-not $Rebuild) {
+        $answer = Read-Host '是否重新编译生产版本？[y/N，默认 N 直接使用已有产物]'
+        if ($answer -match '^(y|Y|yes|YES)$') {
+            $Rebuild = $true
+        }
+    }
     $startArgs = @('start-local.py', '--port', $Port)
     if ($Rebuild) {
         $startArgs += '--rebuild'

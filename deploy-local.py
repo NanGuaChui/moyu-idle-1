@@ -398,6 +398,8 @@ def local_ips():
 def build_web(env):
     output = PROJECT_ROOT / ".output" / "server" / "index.mjs"
     print("编译生产版本...", flush=True)
+    env = env.copy()
+    env["NUXT_TELEMETRY_DISABLED"] = "1"
     run(
         [
             "node",
