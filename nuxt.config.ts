@@ -260,6 +260,10 @@ export default defineNuxtConfig({
     },
   },
   nitro: {
+    // ali-oss 同时发布 .ts/.js，Nitro 会误选源码 TS；保持外部依赖由 Node 直接加载
+    externals: {
+      external: ['ali-oss'],
+    },
     esbuild: {
       options: {
         target: "esnext",
@@ -296,7 +300,7 @@ export default defineNuxtConfig({
       password: process.env.NUXT_SESSION_PASSWORD,
       // 明确 cookie 属性，避免 SameSite/secure 在不同部署环境下产生差异
       cookie: {
-        secure: process.env.NODE_ENV === 'production',
+        secure: process.env.COOKIE_SECURE === 'true',
         sameSite: 'lax',
       }
     }

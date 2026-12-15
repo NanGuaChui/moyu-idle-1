@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Windows 原生一键部署：下载免安装 MySQL/Redis，配置项目并启动 Nuxt dev。"""
+"""Windows 原生一键部署：下载免安装 MySQL/Redis，配置项目并编译发布 Nuxt。"""
 
 import argparse
 import os
@@ -191,8 +191,9 @@ def write_env(mysql_port, redis_port, gm_user):
         "GEETEST_KEY": "",
         "ALIBABA_CLOUD_ACCESS_KEY_ID": "",
         "ALIBABA_CLOUD_ACCESS_KEY_SECRET": "",
+        "COOKIE_SECURE": "false",
     }
-    for name in (".env.development", ".env"):
+    for name in (".env.development", ".env", ".env.production"):
         path = PROJECT_ROOT / name
         if path.exists() and name == ".env.development":
             existing = read_env(path)
@@ -339,7 +340,11 @@ def patch_project():
             "  runtimeConfig: {\n    public: {\n      geetestEnabled: Boolean(process.env.GEETEST_ID && process.env.GEETEST_KEY),\n    },\n",
             1,
         )
-        config.write_text(text, encoding="utf-8", newline="\n")
+    text = text.replace(
+        "secure: process.env.NODE_ENV === 'production'",
+        "secure: process.env.COOKIE_SECURE === 'true'",
+    )
+    config.write_text(text, encoding="utf-8", newline="\n")
     print(f"项目路径、登录与极验初始化已修正，资源引用替换 {total} 处", flush=True)
 
 
@@ -378,36 +383,69 @@ def ensure_dependencies(env):
     patch_nuxt_kit()
 
 
-def start_web(port, env):
-    if port_open("localhost", port):
-        print("Web 服务已在运行", flush=True)
-        return
-    print("启动 Nuxt dev...", flush=True)
-    run_logged(
+def local_ips():
+    ips = []
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ip = info[4][0]
+            if ip != "127.0.0.1" and ip not in ips:
+                ips.append(ip)
+    except OSError:
+        pass
+    return ips
+
+
+def build_web(env):
+    output = PROJECT_ROOT / ".output" / "server" / "index.mjs"
+    print("编译生产版本...", flush=True)
+    run(
         [
             "node",
             "--max-old-space-size=4096",
             str(PROJECT_ROOT / "node_modules" / "nuxt" / "bin" / "nuxt.mjs"),
-            "dev",
+            "build",
             "--dotenv",
-            ".env.development",
+            ".env.production",
         ],
-        RUNTIME / "dev.log",
+        cwd=PROJECT_ROOT,
+        env=env,
+    )
+    if not output.exists():
+        fail("编译产物缺失: " + str(output))
+    print("生产版本已编译", flush=True)
+
+
+def start_web(port, env):
+    if port_open("localhost", port):
+        print("Web 服务已在运行", flush=True)
+        return
+    output = PROJECT_ROOT / ".output" / "server" / "index.mjs"
+    if not output.exists():
+        fail("缺少编译产物，请先执行编译")
+    env = env.copy()
+    env["NITRO_HOST"] = "0.0.0.0"
+    env["NITRO_PORT"] = str(port)
+    print("启动编译后的 Nuxt 服务...", flush=True)
+    run_logged(
+        ["node", str(output)],
+        RUNTIME / "web.log",
         cwd=PROJECT_ROOT,
         env=env,
     )
     url = f"http://localhost:{port}/login"
-    deadline = time.time() + 360
+    deadline = time.time() + 180
     while time.time() < deadline:
         try:
             with urllib.request.urlopen(url, timeout=5) as response:
                 if response.status == 200:
                     print("页面已就绪: " + url, flush=True)
+                    for ip in local_ips():
+                        print("局域网地址: http://" + ip + ":" + str(port) + "/login", flush=True)
                     return
         except Exception:
             pass
         time.sleep(2)
-    fail("页面启动超时，请查看 .local-runtime/dev.log:\n" + tail(RUNTIME / "dev.log"))
+    fail("页面启动超时，请查看 .local-runtime/web.log:\n" + tail(RUNTIME / "web.log"))
 
 
 def main():
@@ -427,14 +465,17 @@ def main():
     write_env(args.mysql_port, args.redis_port, args.gm_user)
 
     env = os.environ.copy()
-    env["DATABASE_URL"] = read_env(PROJECT_ROOT / ".env.development")["DATABASE_URL"]
-    env["NODE_ENV"] = "development"
+    env.update(read_env(PROJECT_ROOT / ".env.production"))
+    env["NODE_ENV"] = "production"
     ensure_dependencies(env)
+    build_web(env)
     start_web(args.port, env)
 
     print("")
     print("部署完成")
     print("地址: http://localhost:" + args.port + "/login")
+    for ip in local_ips():
+        print("局域网地址: http://" + ip + ":" + args.port + "/login")
     print("说明: 本机 MySQL 端口 " + args.mysql_port + "，Redis 端口 " + args.redis_port)
 
 
