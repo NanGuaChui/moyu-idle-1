@@ -332,10 +332,10 @@ import { ObjectKeys } from '~/shared/utils';
 import type { allBattleStyle } from '~/shared/data/allStyle';
 import { allGameBattleSkills } from '~/shared/data/allGameBattleSkill';
 
-import battleUnitCard_Magical from '~/assets/battleUnitCard/battleUnitCard:magical.png'
-import battleUnitCard_Warrior from '~/assets/battleUnitCard/battleUnitCard:warrior.png'
-import battleUnitCard_Cleric from '~/assets/battleUnitCard/battleUnitCard:cleric.png'
-import battleUnitCard_Ninja from '~/assets/battleUnitCard/battleUnitCard:ninja.png'
+import battleUnitCard_Magical from '~/assets/battleUnitCard/battleUnitCard-magical.png'
+import battleUnitCard_Warrior from '~/assets/battleUnitCard/battleUnitCard-warrior.png'
+import battleUnitCard_Cleric from '~/assets/battleUnitCard/battleUnitCard-cleric.png'
+import battleUnitCard_Ninja from '~/assets/battleUnitCard/battleUnitCard-ninja.png'
 
 import battleUnitCard_Magical_SkillCastChatBox from '~/assets/chatbox/battleUnitCard_magical_skillCast.png'
 import battleUnitCard_Cleric_SkillCastChatBox from '~/assets/chatbox/battleUnitCard_cleric_skillCast.png'

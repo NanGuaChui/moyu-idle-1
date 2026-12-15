@@ -127,13 +127,13 @@ import { allTitles } from '~/shared/data/allTitle';
 import type { ChatMessage } from '~/shared/types/chat';
 import { randomIntegerInFullCloseRange, safeJsonParse } from '~/shared/utils';
 
-import titleVeteran from '~/assets/title/title:veteran.png';
-import titleBetaCheater from '~/assets/title/title:betaCheater.png';
-import titlecatnip_aristocrat from '~/assets/title/title:catnip_aristocrat.png';
-import titleYouyouzale from '~/assets/title/title:youyouzale.png';
-import titleMomono from '~/assets/title/title:momono.png';
-import titleCjmydw from '~/assets/title/title:cjmydw.png';
-import titleUltimateApexBlade from '~/assets/icons/resource:shinyIronSword+50.gif'
+import titleVeteran from '~/assets/title/title-veteran.png';
+import titleBetaCheater from '~/assets/title/title-betaCheater.png';
+import titlecatnip_aristocrat from '~/assets/title/title-catnip_aristocrat.png';
+import titleYouyouzale from '~/assets/title/title-youyouzale.png';
+import titleMomono from '~/assets/title/title-momono.png';
+import titleCjmydw from '~/assets/title/title-cjmydw.png';
+import titleUltimateApexBlade from '~/assets/icons/resource-shinyIronSword+50.gif'
 
 import { ElDropdown, ElImage, ElMessageBox, ElMessage } from 'element-plus';
 import 'element-plus/theme-chalk/el-image.css';

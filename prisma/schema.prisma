@@ -13,8 +13,7 @@ generator client {
 
 datasource db {
   provider = "mysql"
-  url      = "mysql://idle_game:1234qwer@10.3.8.5:3306/idle_game_db"
-  // url      = "mysql://idle_game:1234qwer@localhost:3306/idle_game_db"
+  url      = env("DATABASE_URL")
 }
 
 model User {

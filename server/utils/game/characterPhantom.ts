@@ -16,7 +16,7 @@ import { BaseBattleUnit } from "~/shared/types/unit";
 import { convertItemCountInfoToDecrease, convertItemCountInfoToResourceRequirement, convertReseourceRequirementToItemModify } from "~/shared/utils/game/requirementCheck";
 import { MEOW_SPIRIT_MIRROR_SAVE_COST } from "~/shared/data/constant";
 import { ModifyItemCountType } from "~/shared/types/gameInventory";
-import characterUpdateBattleUseItemLogic from "~/server/io/battleInventory/character:updateBattleUseItemLogic";
+import characterUpdateBattleUseItemLogic from "~/server/io/battleInventory/character-updateBattleUseItemLogic";
 // ...existing code...
 
 /**

@@ -767,19 +767,16 @@ const handleLogin = async () => {
     loginForm.loginName = sanitizeInput(loginForm.loginName);
     loginForm.password = loginForm.password.trim();
 
-    const validate = captchaObj.value.getValidate()
-    if (!validate) {
-        ElMessage.warning("请完成验证码");
-        return
-    }
+    const validate = captchaObj.value?.getValidate?.()
+    if (validate) {
+        const data = await $fetch(`/api/geetest/validate`, {
+            method: 'POST',
+            body: validate
+        })
 
-    const data = await $fetch(`/api/geetest/validate`, {
-        method: 'POST',
-        body: validate
-    })
-
-    if (data.result != 'success') {
-        ElMessage.warning("验证失败，请刷新页面后重试");
+        if (data.result != 'success') {
+            ElMessage.warning("验证失败，请刷新页面后重试");
+        }
     }
 
     await loginFormRef.value.validate(async (valid: any) => {
@@ -948,24 +945,21 @@ const handleRegister = async () => {
         return;
     }
 
-    const validate = captchaObj.value.getValidate()
-    if (!validate) {
-        ElMessage.warning("请完成验证码");
-        return
+    const validate = captchaObj.value?.getValidate?.()
+    if (validate) {
+        const data = await $fetch(`/api/geetest/validate`, {
+            method: 'POST',
+            body: validate
+        })
+
+        if (data.result != 'success') {
+            ElMessage.warning("验证失败，请刷新页面后重试");
+        }
     }
 
     if (!fp.value) {
         ElMessage.warning("设备环境异常");
         return
-    }
-
-    const data = await $fetch(`/api/geetest/validate`, {
-        method: 'POST',
-        body: validate
-    })
-
-    if (data.result != 'success') {
-        ElMessage.warning("验证失败，请刷新页面后重试");
     }
 
     await registerFormRef.value.validate(async (valid: any) => {
@@ -1029,23 +1023,25 @@ onMounted(async () => {
         fp.value = visitorId;
     });
 
-    // window.onloadCallback = async () => {
-    const data = await $fetch(`/api/geetest/register?t=${(new Date()).getTime()}`, {
-        method: 'GET',
-    })
+    const geetestEnabled = useRuntimeConfig().public.geetestEnabled
+    if (geetestEnabled) {
+        const data = await $fetch(`/api/geetest/register?t=${(new Date()).getTime()}`, {
+            method: 'GET',
+        })
 
-    // @ts-ignore
-    initGeetest({
-        gt: data.gt,
-        challenge: data.challenge,
-        new_captcha: data.new_captcha, // 用于宕机时表示是新验证码的宕机
-        offline: !data.success, // 表示用户后台检测极验服务器是否宕机，一般不需要关注
-        product: "float", // 产品形式，包括：float，popup
-        width: "100%"
-    }, (pCaptchaObj: any) => {
-        captchaObj.value = pCaptchaObj;
-        pCaptchaObj.appendTo("#geetest-reg");
-    });
+        // @ts-ignore
+        initGeetest({
+            gt: data.gt,
+            challenge: data.challenge,
+            new_captcha: data.new_captcha,
+            offline: !data.success,
+            product: "float",
+            width: "100%"
+        }, (pCaptchaObj: any) => {
+            captchaObj.value = pCaptchaObj;
+            pCaptchaObj.appendTo("#geetest-reg");
+        });
+    }
 })
 
 

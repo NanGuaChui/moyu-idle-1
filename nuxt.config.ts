@@ -285,6 +285,9 @@ export default defineNuxtConfig({
     },
   },
   runtimeConfig: {
+    public: {
+      geetestEnabled: Boolean(process.env.GEETEST_ID && process.env.GEETEST_KEY),
+    },
     MYSQL_PATH: process.env.MYSQL_PATH,
     MYSQL_PATH_REPLICA: process.env.MYSQL_PATH_REPLICA,
     REDIS_URL: process.env.REDIS_URL,
