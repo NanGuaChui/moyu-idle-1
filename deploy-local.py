@@ -400,6 +400,8 @@ def build_web(env):
     print("编译生产版本...", flush=True)
     env = env.copy()
     env["NUXT_TELEMETRY_DISABLED"] = "1"
+    # 去掉 IDE 注入的 node shim，否则 Nuxt 清理 .nuxt/dist 会被安全删除拦截
+    env.pop("NODE_OPTIONS", None)
     run(
         [
             "node",
