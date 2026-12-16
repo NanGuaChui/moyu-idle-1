@@ -193,17 +193,20 @@ def write_env(mysql_port, redis_port, gm_user):
         "ALIBABA_CLOUD_ACCESS_KEY_SECRET": "",
         "COOKIE_SECURE": "false",
     }
+    env_text = "\n".join(f"{key}={value}" for key, value in values.items()) + "\n"
     for name in (".env.development", ".env", ".env.production"):
         path = PROJECT_ROOT / name
         if path.exists() and name == ".env.development":
             existing = read_env(path)
             if existing.get("NUXT_SESSION_PASSWORD"):
                 values["NUXT_SESSION_PASSWORD"] = existing["NUXT_SESSION_PASSWORD"]
-        path.write_text(
-            "\n".join(f"{key}={value}" for key, value in values.items()) + "\n",
-            encoding="utf-8",
-            newline="\n",
-        )
+                env_text = "\n".join(f"{key}={value}" for key, value in values.items()) + "\n"
+        path.write_text(env_text, encoding="utf-8", newline="\n")
+    # 后台进程以 childProcess/run-task-standalone 为工作目录，
+    # 脚本用 --env-file=.env.development，必须在那里也放一份，否则读不到数据库/Redis 配置。
+    backend_env = PROJECT_ROOT / "childProcess" / "run-task-standalone" / ".env.development"
+    if backend_env.parent.is_dir():
+        backend_env.write_text(env_text, encoding="utf-8", newline="\n")
     print("环境配置已写入", flush=True)
 
 
@@ -332,6 +335,14 @@ def patch_project():
     text = text.replace(old_init, new_init)
     login.write_text(text, encoding="utf-8", newline="\n")
 
+    oss = PROJECT_ROOT / "server" / "utils" / "aliyun" / "gwf.ts"
+    text = oss.read_text(encoding="utf-8").replace("\r\n", "\n")
+    text = text.replace(
+        "import OSS from 'ali-oss'\n// const OSS = require('ali-oss');",
+        "// @ts-ignore ali-oss 同时发布 .ts/.js，静态 import 会被 Nitro 误解析为源码\nconst OSS = require('ali-oss');",
+    )
+    oss.write_text(text, encoding="utf-8", newline="\n")
+
     config = PROJECT_ROOT / "nuxt.config.ts"
     text = config.read_text(encoding="utf-8").replace("\r\n", "\n")
     if "geetestEnabled" not in text:
@@ -416,6 +427,19 @@ def build_web(env):
     )
     if not output.exists():
         fail("编译产物缺失: " + str(output))
+    # Nitro 把非入口 chunk 的 import.meta.url 替换成假的 file:///_entry.js，
+    # Windows + Node 24 下 fileURLToPath 解析它会抛错；换回真实的 import.meta.url。
+    # 同时把 Prisma 生成代码里硬编码的旧项目根路径换成当前路径，
+    # 否则运行时会去旧目录找查询引擎。引擎留在 generated/prisma，不复制进产物，
+    # 避免重建清理 .output 时被运行中的服务占用而报 EPERM。
+    nitro_chunk = PROJECT_ROOT / ".output" / "server" / "chunks" / "_" / "nitro.mjs"
+    if nitro_chunk.exists():
+        text = nitro_chunk.read_text(encoding="utf-8")
+        text = text.replace('url:"file:///_entry.js"', "url:import.meta.url")
+        legacy_root = "E:\\\\Code\\\\moyu-idle-1"
+        current_root = str(PROJECT_ROOT).replace("\\", "\\\\")
+        text = text.replace(legacy_root, current_root)
+        nitro_chunk.write_text(text, encoding="utf-8")
     print("生产版本已编译", flush=True)
 
 

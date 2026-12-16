@@ -601,7 +601,22 @@ const onGameActionMainTypeClick = (selectMenuIndex: MenuItemRegistered, gameMain
   updateRouteTab(selectMenuIndex.index)
 }
 
-// menuItems placed after customRenderedActionIdSet so it can reference it and use onGameActionMainTypeClick
+// Custom rendered action menus (for Alchemy and Collecting, extensible)
+type CustomRenderedActionMenu = {
+  id: string;          // action id from allGameActionMainType
+  index: string;       // left menu index string used for selection
+  component: any;      // component to render
+}
+
+const customRenderedActionMenus: CustomRenderedActionMenu[] = [
+  { id: 'mysterious', index: 'mysterious', component: resolveComponent('GameAlchemy') as unknown as object },
+  // { id: 'collecting', index: 'collecting', component: resolveComponent('GameFarming') as unknown as object },
+]
+
+const customRenderedActionIdSet = computed(() => new Set(customRenderedActionMenus.map(i => i.id)))
+
+// menuItems 依赖 customRenderedActionIdSet，声明必须排在它前面，
+// 否则 immediate watch 首次校验 action-N 时命中暂时性死区，判为非法跳回首页。
 const menuItems = computed<MenuItem[]>(() => {
   const base: MenuItem[] = [
     { type: 'item', index: 'homepage', icon: 'material-symbols:family-home-outline-rounded', title: '主页' },
@@ -959,21 +974,6 @@ watch(() => route.query.tab, (tab) => {
   }
   applyMenuSelection(validated)
 }, { immediate: true })
-
-// Custom rendered action menus (for Alchemy and Collecting, extensible)
-type CustomRenderedActionMenu = {
-  id: string;          // action id from allGameActionMainType
-  index: string;       // left menu index string used for selection
-  component: any;      // component to render
-}
-
-const customRenderedActionMenus: CustomRenderedActionMenu[] = [
-  { id: 'mysterious', index: 'mysterious', component: resolveComponent('GameAlchemy') as unknown as object },
-  // { id: 'collecting', index: 'collecting', component: resolveComponent('GameFarming') as unknown as object },
-]
-
-const customRenderedActionIdSet = computed(() => new Set(customRenderedActionMenus.map(i => i.id)))
-
 
 import enhanceInfoJson from "@/assets/resource/enhanceInfo.json"
 // @ts-ignore

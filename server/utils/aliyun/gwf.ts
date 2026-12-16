@@ -1,6 +1,8 @@
 import RPCClient from "@alicloud/pop-core";
-import OSS from 'ali-oss'
-// const OSS = require('ali-oss');
+import { createRequire } from 'node:module';
+const require = createRequire(process.cwd() + '/');
+// @ts-ignore ali-oss 同时发布 .ts/.js，静态 import 会被 Nitro 误解析为源码
+const OSS = require('ali-oss');
 import { v4 as uuidv4 } from 'uuid'
 import nodePath from 'node:path'
 
